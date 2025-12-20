@@ -1,19 +1,26 @@
 import { useEffect, useState } from "react";
 import { Folder } from "~/components";
 import { GridView, TableView } from "~/components/Folder/View/";
+import { fetchItems } from "~/api";
+import type { FolderItem } from "~/components/Folder/Folder.type";
+import { HOMEPAGE_OPTIONS } from "~/constants";
 
 export const Homepage = () => {
-  const [data, setData] = useState([]);
+  const [data, setData] = useState<FolderItem[]>([]);
+
+  const loadData = async () => {
+    try {
+      const items = await fetchItems();
+      setData(items);
+    } catch (error) {
+      console.error("Error fetching items:", error);
+      setData([]);
+    }
+  };
 
   useEffect(() => {
-    fetch("/items.json")
-      .then((res) => {
-        return res.json();
-      })
-      .then((result) => {
-        setData(result.items);
-      });
-  }, [{}]);
+    loadData();
+  }, []);
 
   return (
     <Folder
@@ -21,26 +28,7 @@ export const Homepage = () => {
       data={data}
       gridView={GridView}
       tableView={TableView}
-      options={[
-        {
-          label: "Mark as Favorite",
-          onClick() {
-            alert("Marked as Favorite");
-          },
-        },
-        {
-          label: "Share",
-          onClick() {
-            alert("Shared");
-          },
-        },
-        {
-          label: "Delete",
-          onClick() {
-            alert("Deleted");
-          },
-        },
-      ]}
+      options={HOMEPAGE_OPTIONS}
     />
   );
 };
