@@ -160,6 +160,33 @@
 - Uses `ActionIcon` with three dots icon as the menu trigger
 - Menu automatically handles positioning and closing after selection
 
+### 9. **Testing Setup with Vitest**
+
+**Changed:**
+- Set up Vitest as the test runner with React Testing Library
+- Created `vitest.config.ts` with React plugin, jsdom environment, and path alias support
+- Created `vitest.setup.ts` for test configuration (jest-dom matchers, window.matchMedia mock)
+- Added test for `FolderActions` component using explicit imports (no globals)
+- Configured explicit imports for all test functions (`describe`, `it`, `expect`, `vi`) from vitest
+
+**Why:**
+- Ensures code quality and prevents regressions
+- Provides confidence when refactoring code
+- Tests user interactions and component behavior
+- Uses explicit imports for better code clarity and maintainability
+- Vitest works well with ES modules and modern React setups
+- Fast test execution and good TypeScript support
+
+**Test Configuration:**
+- `vitest.config.ts` - Main configuration with React plugin and jsdom environment
+- `vitest.setup.ts` - Setup file extending expect with jest-dom matchers and mocking window.matchMedia for Mantine
+- Explicit imports instead of globals for better code clarity
+
+**Test Example:**
+- `FolderActions.test.tsx` - Tests that menu actions correctly call onClick handlers with the correct item
+- Uses React Testing Library for component rendering and user interaction simulation
+- Properly handles async menu interactions with `findByText` for waiting on menu items
+
 ---
 
 **Time Spent:** 6 hours over two days
