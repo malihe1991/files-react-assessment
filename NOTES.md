@@ -9,29 +9,15 @@
    - Potential for `any` types or loose typing
    - Component props not properly typed
 
-2. **Error Handling Gaps**
-   - API calls lacked proper error handling
-   - No user feedback on failed requests
-   - Silent failures could lead to poor UX
-
-3. **Performance Concerns**
-   - No memoization for computed values
+2. **Performance Concerns**
    - Potential unnecessary re-renders
    - Infinite scroll implementation could be optimized
 
-4. **Code Organization**
-   - Inconsistent import patterns
-   - Missing barrel exports for cleaner imports
-   - Duplication between Homepage and Favorites components
-
-5. **React Best Practices**
+3. **React Best Practices**
    - Missing proper dependency arrays in useEffect
    - No loading states during data fetching
    - Empty state handling could be improved
-
-6. **TypeScript Configuration**
-   - Strict mode not fully utilized
-   - Missing path aliases for cleaner imports
+   - Duplication between Homepage and Favorites components
 
 ## What I Changed and Why
 
@@ -47,67 +33,18 @@
 - Improves developer experience with better IDE autocomplete
 - Makes the codebase more maintainable and self-documenting
 
-### 2. **Improved Error Handling**
-
-**Changed:**
-- Added try-catch blocks in `Homepage.tsx` and `Favorites.tsx` for data fetching
-- Implemented error logging with `console.error`
-- Set empty arrays as fallback on error to prevent crashes
-
-**Why:**
-- Prevents application crashes from unhandled promise rejections
-- Provides visibility into errors during development
-- Ensures graceful degradation when API calls fail
-
-### 3. **Performance Optimizations**
-
-**Changed:**
-- Added `useMemo` hooks in `GridView` and `TableView` for:
-  - `displayedItems` calculation
-  - `hasMore` boolean computation
-
-**Why:**
-- Prevents unnecessary recalculations on every render
-- Improves performance with large datasets
-- Reduces computational overhead during scrolling
-
-### 4. **Code Organization Improvements**
-
-**Changed:**
-- Created barrel exports (`index.ts` files) for cleaner imports
-- Organized components with proper folder structure
-- Used path aliases (`~/*`) for consistent import paths
-
-**Why:**
-- Reduces import verbosity
-- Makes refactoring easier (change once, update everywhere)
-- Improves code readability and maintainability
-
-### 5. **Infinite Scroll Implementation**
+### 2. **Infinite Scroll Implementation**
 
 **Changed:**
 - Implemented proper infinite scroll with `react-infinite-scroll-component`
 - Added loading states and end-of-list messages
-- Used constants for items per page (`GRID_ITEMS_PER_PAGE`, `TABLE_ITEMS_PER_PAGE`)
 
 **Why:**
 - Provides better UX for large datasets
 - Reduces initial load time
 - Gives visual feedback during data loading
 
-### 6. **Component Structure**
-
-**Changed:**
-- Separated view components (`GridView`, `TableView`) from container logic
-- Created reusable `Folder` component with configurable views
-- Extracted `FolderActions` and `FolderNavigation` as separate components
-
-**Why:**
-- Follows single responsibility principle
-- Improves reusability and testability
-- Makes components easier to understand and maintain
-
-### 7. **Utility Functions**
+### 3. **Utility Functions**
 
 **Changed:**
 - Created `formatDateTime` utility for consistent date formatting
@@ -119,123 +56,112 @@
 - Ensures consistent formatting across the app
 - Makes it easier to update date/time formats globally
 
-### 8. **TypeScript Configuration**
+### 4. **API Layer Organization**
 
 **Changed:**
-- Enabled strict mode in `tsconfig.json`
-- Added path aliases for cleaner imports
-- Configured proper module resolution
+- Created dedicated `api` folder with `items.ts` containing data fetching functions
+- Implemented `fetchItems()` and `fetchFavorites()` functions with proper TypeScript return types
+- Created barrel export (`api/index.ts`) for cleaner imports
+- Used API functions in `Homepage.tsx` and `Favorites.tsx` pages with error handling
 
 **Why:**
-- Catches more errors at compile time
-- Improves code quality and type safety
-- Provides better developer experience
+- Separates data fetching logic from component logic
+- Provides a centralized location for all API calls
+- Makes it easier to mock or replace API endpoints
+- Enables consistent error handling across data fetching operations
+- Improves code reusability and maintainability
 
-## Trade-offs or Assumptions
+**Usage in Pages:**
+- `Homepage.tsx` uses `fetchItems()` to load items from `/items.json`
+- `Favorites.tsx` uses `fetchFavorites()` to load items from `/favorites.json`
+- Both pages implement try-catch blocks to handle errors gracefully
+- Empty arrays are set as fallback on error to prevent crashes
 
-### 1. **Error Handling Approach**
-- **Trade-off:** Using `console.error` instead of a proper error notification system
-- **Assumption:** This is acceptable for the assessment scope, but production would need user-facing error messages
-- **Reasoning:** Keeps the solution simple while still providing error visibility
+### 5. **Removed Inline Styles and SCSS Modules**
 
-### 2. **Empty State Handling**
-- **Trade-off:** Returning `null` when no items are found
-- **Assumption:** Users understand empty states implicitly
-- **Reasoning:** Could be improved with explicit empty state components, but keeps current implementation simple
+**Changed:**
+- Removed unused SASS plugin (`pluginSass`) from `rsbuild.config.ts`
+- Remove all inline css and extra classes
 
-### 3. **Infinite Scroll vs Pagination**
-- **Trade-off:** Chose infinite scroll over traditional pagination
-- **Assumption:** Users prefer continuous scrolling for file browsing
-- **Reasoning:** More modern UX pattern, but may not suit all use cases
+**Why:**
+- Reduces build complexity by removing unused dependencies
+- Keeps the codebase clean and focused on a single styling solution
 
-### 4. **Loading States**
-- **Trade-off:** No explicit loading state during initial data fetch
-- **Assumption:** Data loads quickly enough that loading states aren't critical
-- **Reasoning:** Could add skeleton loaders, but adds complexity
+### 6. **Using MantineNavLink Instead of Button**
 
-### 5. **Type Safety vs Flexibility**
-- **Trade-off:** Strict typing may require more upfront work
-- **Assumption:** Type safety benefits outweigh the initial setup cost
-- **Reasoning:** Prevents bugs and improves maintainability long-term
+**Changed:**
+- Used `MantineNavLink` component from Mantine UI instead of standard button elements for navigation
+- Integrated with `react-router-dom`'s `NavLink` using the `component` prop
+- Applied Mantine's built-in navigation link styling and active state handling
 
-### 6. **Component Composition**
-- **Trade-off:** More components means more files to manage
-- **Assumption:** Modularity improves maintainability
-- **Reasoning:** Easier to test, debug, and modify individual pieces
+**Why:**
+- Provides better semantic HTML for navigation links
+- Automatically handles active state styling when route matches
+- Consistent with Mantine design system and styling
+- Better accessibility with proper link semantics
+- Reduces custom styling code needed for navigation states
+- Built-in support for navigation indicators and hover states
 
-## What I Would Improve Next with More Time
+**Usage in Layout:**
+- `DefaultLayout.tsx` uses `MantineNavLink` with `component={NavLink}` prop
+- Seamlessly integrates Mantine UI components with React Router navigation
+- Provides visual feedback for active navigation items
 
-### 1. **Enhanced Error Handling**
-- Implement a proper error boundary component
-- Add user-facing error notifications (toasts or alerts)
-- Create retry mechanisms for failed API calls
-- Add error recovery strategies
+### 7. **Constants Folder Organization**
 
-### 2. **Loading States**
-- Add skeleton loaders for initial data fetch
-- Implement loading indicators in the UI
-- Show progress for long-running operations
+**Changed:**
+- Created dedicated `constants` folder to centralize all application constants
+- Separated constants into logical files: `folder.ts` for folder-related constants and `general.ts` for general app constants
+- Created barrel export (`constants/index.ts`) for cleaner imports across the codebase
+- Moved all hardcoded values to constants:
+  - `HOMEPAGE_OPTIONS` and `FAVORITES_OPTIONS` for folder action menus
+  - `GRID_ITEMS_PER_PAGE` and `TABLE_ITEMS_PER_PAGE` for pagination
+  - `NAV_ITEMS` for navigation configuration
 
-### 3. **Empty States**
-- Create dedicated empty state components
-- Add helpful messages and actions for empty states
-- Provide guidance on what users can do next
+**Why:**
+- Centralizes configuration values in one location
+- Makes it easy to update values without searching through multiple files
+- Improves code maintainability and reduces duplication
+- Provides a single source of truth for application constants
+- Makes constants reusable across different components
+- Enables easier testing and mocking of configuration values
 
-### 4. **Performance Optimizations**
-- Implement `React.memo` for expensive components
-- Add `useCallback` for event handlers passed as props
-- Consider virtualization for very large lists
-- Optimize re-renders with proper dependency management
+**Constants Structure:**
+- `constants/folder.ts` - Contains folder-related constants (options, pagination limits)
+- `constants/general.ts` - Contains general application constants (navigation items)
+- `constants/index.ts` - Barrel export for clean imports using `~/constants`
 
-### 5. **Code Deduplication**
-- Extract shared data fetching logic into a custom hook (`useFolderData`)
-- Create a generic `DataView` component to reduce duplication between Homepage and Favorites
-- Share common patterns through higher-order components or hooks
+**Usage Across Components:**
+- `Homepage.tsx` and `Favorites.tsx` import `HOMEPAGE_OPTIONS` and `FAVORITES_OPTIONS`
+- `GridView.tsx` and `TableView.tsx` import pagination constants
+- `DefaultLayout.tsx` imports `NAV_ITEMS` for navigation
 
-### 6. **Testing**
-- Add unit tests for utility functions
-- Write component tests for critical UI elements
-- Add integration tests for data flow
-- Test error scenarios and edge cases
+### 8. **Using Menu Component Instead of Paper for Actions**
 
-### 7. **Accessibility**
-- Add proper ARIA labels
-- Ensure keyboard navigation works correctly
-- Test with screen readers
-- Improve focus management
+**Changed:**
+- Replaced Paper component with Mantine's `Menu` component for folder item actions
+- Used `Menu.Target` with `ActionIcon` for the trigger button (three dots icon)
+- Implemented `Menu.Dropdown` with `Menu.Item` for action options
+- Removed unnecessary click event handlers by directly using `option.onClick` in Menu.Item
+- Simplified event handling by leveraging Menu's built-in click management
 
-### 8. **API Improvements**
-- Add proper error handling in API layer (check response status)
-- Implement request cancellation for cleanup
-- Add request retry logic
-- Consider using a data fetching library (React Query, SWR)
+**Why:**
+- Menu component provides better UX with proper dropdown positioning and animations
+- Built-in accessibility features (keyboard navigation, focus management)
+- Consistent with Mantine design system
+- Automatic handling of menu open/close states
+- Better mobile responsiveness with touch-friendly interactions
+- Reduces custom event handler code by using Menu's native onClick support
+- Provides visual feedback (shadows, arrows) automatically
 
-### 9. **State Management**
-- Consider adding global state management if complexity grows
-- Implement optimistic updates for actions
-- Add caching for fetched data
-- Persist user preferences (view type, sorting)
-
-### 10. **User Experience**
-- Add search/filter functionality
-- Implement sorting options
-- Add bulk actions for multiple items
-- Improve responsive design for mobile devices
-
-### 11. **Type Safety Enhancements**
-- Add runtime validation (Zod, Yup)
-- Create more specific types for different item types
-- Add branded types for IDs to prevent mixing
-
-### 12. **Developer Experience**
-- Add ESLint and Prettier configuration
-- Set up pre-commit hooks
-- Add Storybook for component documentation
-- Improve build and development tooling
+**Implementation in FolderActions:**
+- `FolderActions.tsx` uses `Menu` component with `Menu.Target` and `Menu.Dropdown`
+- `Menu.Item` directly calls `option.onClick(item)` without intermediate handlers
+- Uses `ActionIcon` with three dots icon as the menu trigger
+- Menu automatically handles positioning and closing after selection
 
 ---
 
 **Time Spent:** 6 hours over two days
 
 **Approach:** Focused on incremental improvements that add value without full rewrites, prioritizing type safety, error handling, and code organization.
-
