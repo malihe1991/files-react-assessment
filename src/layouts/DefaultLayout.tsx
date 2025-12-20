@@ -1,32 +1,29 @@
-import { Outlet } from "react-router-dom";
-
-import { Button, Paper, Stack } from "@mantine/core";
+import { NavLink, Outlet } from "react-router-dom";
+import { Paper, Stack, NavLink as MantineNavLink, Flex, Box } from "@mantine/core";
+import { NAV_ITEMS } from "~/constants";
 
 export const Sidebar = () => {
   return (
-    <Paper
-      withBorder
-      style={{
-        width: 200,
-        height: "100vh",
-        background: "#f9f9f9",
-        padding: 20,
-      }}
-    >
-      <Stack>
-        <Button
-          onClick={() => (window.location.href = "/")}
-          variant={window.location.pathname === "/" ? "filled" : "default"}
-        >
-          Homepage
-        </Button>
-
-        <Button
-          onClick={() => (window.location.href = "/favorites")}
-          variant={window.location.pathname === "/favorites" ? "filled" : "default"}
-        >
-          Favorites
-        </Button>
+    <Paper withBorder p="lg" w="200px">
+      <Stack gap="xs">
+        {NAV_ITEMS.map((item) => (
+          <MantineNavLink
+            key={item.to}
+            label={item.label}
+            component={NavLink}
+            to={item.to}
+            variant="filled"
+            styles={(theme) => ({
+              root: {
+                borderRadius: theme.radius.sm,
+                border: `1px solid ${theme.colors.gray[3]}`,
+              },
+              body: {
+                textAlign: "center",
+              },
+            })}
+          />
+        ))}
       </Stack>
     </Paper>
   );
@@ -34,24 +31,12 @@ export const Sidebar = () => {
 
 export const DefaultLayout = () => {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "row",
-        width: "100%",
-        height: "100vh",
-      }}
-    >
+    <Flex direction="row" w="100%" mih="100vh">
       <Sidebar />
 
-      <div
-        style={{
-          padding: 30,
-          flex: 1,
-        }}
-      >
+      <Box p={30} flex={1}>
         <Outlet />
-      </div>
-    </div>
+      </Box>
+    </Flex>
   );
 };
